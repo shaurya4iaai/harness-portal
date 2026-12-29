@@ -14,15 +14,8 @@ provider "azurerm" {
 }
 
 variable "resource_group_name" {
-  description = "Name of the resource group to create for the storage account."
+  description = "Name of the existing resource group for the storage account."
   type        = string
-  default     = "storage-account-rg"
-}
-
-variable "location" {
-  description = "Azure region in which to create the resources."
-  type        = string
-  default     = "East US"
 }
 
 variable "storage_account_name" {
@@ -35,15 +28,14 @@ variable "storage_account_name" {
   }
 }
 
-resource "azurerm_resource_group" "storage" {
-  name     = var.resource_group_name
-  location = var.location
+data "azurerm_resource_group" "storage" {
+  name = var.resource_group_name
 }
 
 resource "azurerm_storage_account" "storage" {
   name                     = var.storage_account_name
-  resource_group_name      = azurerm_resource_group.storage.name
-  location                 = azurerm_resource_group.storage.location
+  resource_group_name      = data.azurerm_resource_group.storage.name
+  location                 = data.azurerm_resource_group.storage.location
   account_tier             = "Standard"
   account_replication_type = "LRS"
   account_kind             = "StorageV2"
